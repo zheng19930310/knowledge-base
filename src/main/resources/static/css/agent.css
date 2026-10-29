@@ -1,0 +1,479 @@
+/* ============================================
+   智能协作页面样式（含ECharts图表）
+   ============================================ */
+
+#agent-page {
+    width: 100%;
+}
+
+/* Agent覆盖层 - 对话区域 */
+#agentOverlay .chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+}
+
+/* Agent覆盖层 - 输入区域 */
+#agentOverlay .chat-input {
+    padding: 15px 20px;
+    border-top: 1px solid #ddd;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    background: #fff;
+}
+
+#agentOverlay .chat-input input {
+    flex: 1;
+    padding: 10px 14px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+#agentOverlay .chat-input input:focus {
+    border-color: #3498db;
+}
+
+#agentOverlay .chat-input .btn {
+    padding: 10px 24px;
+    font-size: 14px;
+    border-radius: 6px;
+    white-space: nowrap;
+}
+
+.agent-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.agent-mode-toggle {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+}
+
+.agent-container {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: 20px;
+    height: calc(100vh - 200px);
+}
+
+.agent-history-panel {
+    background: white;
+    border-radius: 8px;
+    padding: 15px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    overflow-y: auto;
+}
+
+.agent-history-panel h3 {
+    font-size: 16px;
+    color: #2c3e50;
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #3498db;
+}
+
+/* 历史记录列表项 */
+.agent-history-item {
+    background: white;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.agent-history-item:hover {
+    border-color: #3498db;
+    box-shadow: 0 2px 8px rgba(52, 152, 219, 0.15);
+    transform: translateY(-1px);
+}
+
+.agent-main-panel {
+    display: flex;
+    flex-direction: column;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    overflow: hidden;
+}
+
+.agent-input-area {
+    padding: 15px;
+    border-bottom: 1px solid #ddd;
+    display: flex;
+    gap: 10px;
+}
+
+.agent-input-area input {
+    flex: 1;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 14px;
+}
+
+.agent-steps-container {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+}
+
+/* Agent 步骤卡片样式 */
+.agent-step-card {
+    position: relative;
+    margin-bottom: 12px;
+    padding: 12px 16px;
+    border-radius: 8px;
+    border-left: 4px solid #ccc;
+    animation: agentFadeIn 0.3s ease-in;
+}
+
+@keyframes agentFadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.agent-step-card.thought {
+    border-left-color: #3498db;
+    background: #eaf4fd;
+}
+
+.agent-step-card.action {
+    border-left-color: #f39c12;
+    background: #fef5e7;
+}
+
+.agent-step-card.observation {
+    border-left-color: #27ae60;
+    background: #eafaf1;
+}
+
+.agent-step-card.final {
+    border-left-color: #27ae60;
+    background: #d5f5e3;
+    border: 2px solid #27ae60;
+}
+
+.agent-step-card.error {
+    border-left-color: #e74c3c;
+    background: #fdedec;
+}
+
+/* 用户消息样式 */
+.agent-step-card.user {
+    border-left-color: #3498db;
+    background: #eaf4fd;
+    border-left: none;
+    border-right: 4px solid #3498db;
+    text-align: right;
+}
+
+.agent-step-card.user .agent-step-label {
+    text-align: right;
+    color: #3498db;
+}
+
+.agent-step-card.user .user-message {
+    text-align: left;
+    display: inline-block;
+    max-width: 85%;
+    background: white;
+    padding: 8px 14px;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+
+.agent-step-label {
+    font-size: 12px;
+    font-weight: bold;
+    color: #555;
+    margin-bottom: 6px;
+}
+
+.agent-step-content {
+    font-size: 14px;
+    color: #333;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+/* HTML富文本内容区域 */
+.html-content {
+    line-height: 1.6;
+    word-wrap: break-word;
+}
+
+.html-content table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 8px 0;
+}
+
+.html-content table th,
+.html-content table td {
+    border: 1px solid #ddd;
+    padding: 8px 12px;
+    text-align: left;
+}
+
+.html-content table th {
+    background: #f5f7fa;
+    font-weight: 600;
+}
+
+.html-content ul, .html-content ol {
+    padding-left: 24px;
+    margin: 8px 0;
+}
+
+.html-content li {
+    margin: 4px 0;
+}
+
+.html-content b, .html-content strong {
+    font-weight: 700;
+}
+
+.html-content i, .html-content em {
+    font-style: italic;
+}
+
+.html-content blockquote {
+    border-left: 3px solid #3498db;
+    padding-left: 12px;
+    margin: 8px 0;
+    color: #555;
+}
+
+.html-content code {
+    background: #f0f0f0;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-family: 'Consolas', 'Monaco', monospace;
+    font-size: 13px;
+}
+
+.html-content pre {
+    background: #f8f9fa;
+    padding: 12px;
+    border-radius: 6px;
+    overflow-x: auto;
+    border: 1px solid #e9ecef;
+}
+
+.html-content pre code {
+    background: none;
+    padding: 0;
+}
+
+/* 代码块样式 */
+.cmd-code-block {
+    position: relative;
+    background: #2d2d2d;
+    color: #e6e6e6;
+    padding: 10px 14px;
+    padding-top: 30px;
+    border-radius: 6px;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 13px;
+    white-space: pre-wrap;
+    word-break: break-all;
+    margin: 6px 0;
+    line-height: 1.5;
+}
+
+.cmd-code-block .copy-btn {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    padding: 2px 10px;
+    font-size: 11px;
+    background: #555;
+    color: #ddd;
+    border: 1px solid #666;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.cmd-code-block .copy-btn:hover {
+    background: #666;
+    color: #fff;
+}
+
+/* 步骤卡片复制按钮 */
+.step-copy-btn {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    padding: 2px 10px;
+    font-size: 11px;
+    background: rgba(255,255,255,0.7);
+    color: #666;
+    border: 1px solid #ccc;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all 0.2s;
+    opacity: 0;
+}
+
+.agent-step-card:hover .step-copy-btn {
+    opacity: 1;
+}
+
+.step-copy-btn:hover {
+    background: rgba(255,255,255,0.95);
+    color: #333;
+}
+
+/* 确认卡片样式 */
+.action-confirm-card {
+    background: #fff8e1;
+    border: 1px solid #ffcc80;
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin: 8px 0;
+}
+
+.action-confirm-card .confirm-title {
+    font-weight: bold;
+    color: #e65100;
+    margin-bottom: 6px;
+    font-size: 13px;
+}
+
+.action-confirm-card .confirm-detail {
+    font-family: 'Consolas', monospace;
+    background: #2d2d2d;
+    color: #e6e6e6;
+    padding: 8px 12px;
+    border-radius: 4px;
+    margin: 6px 0;
+    font-size: 12px;
+    word-break: break-all;
+}
+
+.action-confirm-card .confirm-buttons {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.action-confirm-card .confirm-buttons button {
+    padding: 5px 18px;
+    border-radius: 4px;
+    border: none;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.confirm-btn-yes {
+    background: #4CAF50;
+    color: white;
+}
+
+.confirm-btn-yes:hover {
+    background: #388E3C;
+}
+
+.confirm-btn-no {
+    background: #f44336;
+    color: white;
+}
+
+.confirm-btn-no:hover {
+    background: #c62828;
+}
+
+/* 命令执行状态徽章 */
+.cmd-status-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-size: 11px;
+    font-weight: bold;
+    margin-left: 8px;
+    vertical-align: middle;
+}
+
+.cmd-status-pending {
+    background: #fff3e0;
+    color: #e65100;
+    border: 1px solid #ffcc80;
+}
+
+.cmd-status-executing {
+    background: #e3f2fd;
+    color: #1565c0;
+    border: 1px solid #90caf9;
+}
+
+.cmd-status-completed {
+    background: #e8f5e9;
+    color: #2e7d32;
+    border: 1px solid #a5d6a7;
+}
+
+.cmd-status-failed {
+    background: #ffebee;
+    color: #c62828;
+    border: 1px solid #ef9a9a;
+}
+
+.cmd-status-aborted {
+    background: #f5f5f5;
+    color: #616161;
+    border: 1px solid #bdbdbd;
+}
+
+/* 图表容器样式 */
+.chart-container {
+    position: relative;
+    width: 100% !important;
+    height: 350px !important;
+    min-height: 300px;
+    margin: 16px 0;
+    padding: 16px;
+    background: #fff;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    box-sizing: border-box;
+}
+
+.chart-container canvas,
+.chart-container div {
+    width: 100% !important;
+    height: 100% !important;
+}
+
+/* AI生成标注 */
+.ai-generated-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 10px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    font-size: 11px;
+    font-weight: 500;
+    border-radius: 12px;
+    margin-left: 8px;
+    vertical-align: middle;
+    letter-spacing: 0.5px;
+}
+
+.ai-generated-badge::before {
+    content: '✦';
+    font-size: 10px;
+}

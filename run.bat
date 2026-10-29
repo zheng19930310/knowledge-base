@@ -44,31 +44,7 @@ echo [√] Java 路径: %JAVA_HOME%
 java -version 2>&1 | findstr "version"
 echo.
 
-REM 尝试查找并设置 Maven
-if not defined M2_HOME (
-    echo [提示] 未检测到 M2_HOME，尝试自动定位...
-    
-    if exist "C:\Program Files\Apache\maven" (
-        set "M2_HOME=C:\Program Files\Apache\maven"
-        goto :maven_set
-    )
-    
-    if exist "C:\apache-maven" (
-        set "M2_HOME=C:\apache-maven"
-        goto :maven_set
-    )
-    
-    echo [错误] 无法自动找到 Maven
-    echo 请手动设置 M2_HOME 环境变量
-    pause
-    exit /b 1
-)
 
-:maven_set
-set "PATH=%M2_HOME%\bin;%PATH%"
-echo [√] Maven 路径: %M2_HOME%
-mvn -version 2>&1 | findstr "Apache Maven"
-echo.
 
 REM 检查 Qdrant
 echo [检查] Qdrant 状态...

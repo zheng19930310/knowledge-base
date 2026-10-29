@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>知识库系统 - 沙盒检测</title>
+    <link rel="stylesheet" href="/css/common.css">
+    <link rel="stylesheet" href="/css/sandbox.css">
+    <script src="/js/utils.js"></script>
+    <script src="/js/sandbox.js"></script>
+</head>
+<body>
+    <div class="container">
+        <div class="sidebar">
+            <h2>知识库系统</h2>
+            <a class="menu-item" href="/documents.html">文档管理</a>
+            <a class="menu-item" href="/graph.html">知识图谱</a>
+            <a class="menu-item" href="/chat.html">智能问答</a>
+            <a class="menu-item" href="/stats.html">统计概览</a>
+            <a class="menu-item" href="/agent.html">智能协助</a>
+            <a class="menu-item" href="/settings.html">基础管理</a>
+            <a class="menu-item active" href="/sandbox.html">沙盒检测</a>
+        </div>
+        <div class="main-content">
+            <h1>🏖️ 沙盒检测</h1>
+            <p class="subtitle">OpenSandbox 集成路径对比演示 —— 选择一种方式，观看完整生命周期</p>
+
+            <div class="sandbox-cards">
+                <!-- Tool 方式 -->
+                <div class="sandbox-card">
+                    <div class="card-icon">🔧</div>
+                    <h3>Tool 方式</h3>
+                    <p class="card-desc">直接 REST 调用 OpenSandbox API<br>Agent → OkHttp → OpenSandbox Server → Docker</p>
+                    <div class="card-steps">
+                        <span>创建沙箱</span><span>执行代码</span><span>读写文件</span><span>获取指标</span><span>销毁沙箱</span>
+                    </div>
+                    <button class="btn-sandbox btn-tool" onclick="startLifecycle('tool')">▶ 启动演示</button>
+                </div>
+
+                <!-- MCP 方式 -->
+                <div class="sandbox-card">
+                    <div class="card-icon">🔌</div>
+                    <h3>MCP 方式</h3>
+                    <p class="card-desc">通过 MCP 协议（JSON-RPC stdio）调用<br>Agent → MCP Client → opensandbox-mcp → OpenSandbox Server</p>
+                    <div class="card-steps">
+                        <span>启动MCP</span><span>协议握手</span><span>发现工具</span><span>MCP调用</span><span>关闭连接</span>
+                    </div>
+                    <button class="btn-sandbox btn-mcp" onclick="startLifecycle('mcp')">▶ 启动演示</button>
+                </div>
+
+                <!-- Code Interpreter 模版方式 -->
+                <div class="sandbox-card">
+                    <div class="card-icon">🧮</div>
+                    <h3>Code Interpreter 模版</h3>
+                    <p class="card-desc">按 code-interpreter 模版拉起沙盒<br>解析模版 → 拉起 → 初始化内核 → 执行代码 → 销毁</p>
+                    <div class="card-steps">
+                        <span>解析模版</span><span>拉起容器</span><span>初始化内核</span><span>执行代码</span><span>销毁实例</span>
+                    </div>
+                    <button class="btn-sandbox btn-ci" onclick="startLifecycle('code-interpreter')">▶ 启动演示</button>
+                </div>
+            </div>
+
+            <div class="info-section">
+                <h3>架构说明</h3>
+                <div class="arch-compare">
+                    <div class="arch-box">
+                        <h4>路径 A：Tool 直接集成</h4>
+                        <pre>
+knowledge-base (Spring Boot)
+├── ReAct Engine
+├── ToolRegistry
+│   └── sandbox_run (新增)
+│         │ OkHttp
+│         ↓
+│      OpenSandbox Server :8080
+│         │ Docker API
+│         ↓
+│      Container (alpine/python)
+                        </pre>
+                    </div>
+                    <div class="arch-box">
+                        <h4>路径 B：MCP 协议桥接</h4>
+                        <pre>
+knowledge-base (Spring Boot)
+├── ReAct Engine  
+├── MCP Client (新增)
+│     │ JSON-RPC over stdio
+│     ↓
+│  opensandbox-mcp (子进程)
+│     │ OpenSandbox SDK
+│     ↓
+│  OpenSandbox Server :8080
+│     │ Docker API
+│     ↓
+│  Container (alpine/python)
+                        </pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 生命周期演示弹窗 -->
+    <div id="lifecycleModal" class="modal-overlay" style="display:none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">沙盒生命周期</h2>
+                <button class="modal-close" onclick="closeModal()">✕</button>
+            </div>
+            <div class="modal-body">
+                <!-- 步骤时间线 -->
+                <div id="timeline" class="timeline"></div>
+                <!-- 实时日志 -->
+                <div class="log-section">
+                    <h4>📟 实时日志</h4>
+                    <div id="liveLog" class="live-log"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <span id="modalStatus" class="status-badge">就绪</span>
+                <span id="modalTimer" class="timer">00:00</span>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

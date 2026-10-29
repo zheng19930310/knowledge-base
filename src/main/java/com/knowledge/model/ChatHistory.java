@@ -36,4 +36,13 @@ public class ChatHistory {
     
     @Column
     private String sessionId;
+    
+    @Column
+    private Boolean thumbsUp;
+    
+    @Column
+    private Boolean thumbsDown;
+    
+    @Column(columnDefinition = "TEXT")
+    private String quotes;
 }

@@ -2,6 +2,8 @@ server:
   port: 8080
 
 spring:
+  config:
+    import: optional:file:./application-local.properties
   application:
     name: knowledge-base
   
@@ -43,12 +45,12 @@ qdrant:
 
 # Qianwen API Configuration
 qianwen:
-  api-key: ${QIANWEN_API_KEY:你的sk}
-  chat-api-url: https://dashscope.aliyuncs.com/api/v1/services/aigc/text-generation/generation
-  embedding-api-url: https://dashscope.aliyuncs.com/api/v1/services/embeddings/text-embedding/text-embedding
-  model: qwen-turbo
+  api-key: ${QIANWEN_API_KEY:your-sk}
+  chat-api-url: https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions
+  embedding-api-url: https://dashscope.aliyuncs.com/compatible-mode/v1/embeddings
+  model: qwen3.7-plus
   embedding-model: text-embedding-v2
-  timeout: 30000
+  timeout: 120000
 
 # Application Configuration
 app:

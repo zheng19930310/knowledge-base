@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>知识库系统 - 知识图谱</title>
+    <link rel="stylesheet" href="/css/common.css">
+    <link rel="stylesheet" href="/css/graph.css">
+    <script src="/js/echarts.min.js"></script>
+    <script src="/js/utils.js"></script>
+    <script src="/js/graph.js"></script>
+</head>
+<body>
+    <div class="container">
+        <div class="sidebar">
+            <h2>知识库系统</h2>
+            <a class="menu-item" href="/documents.html">文档管理</a>
+            <a class="menu-item active" href="/graph.html">知识图谱</a>
+            <a class="menu-item" href="/chat.html">智能问答</a>
+            <a class="menu-item" href="/stats.html">统计概览</a>
+            <a class="menu-item" href="/agent.html">智能协助</a>
+            <a class="menu-item" href="/settings.html">基础管理</a>
+            <a class="menu-item" href="/sandbox.html">沙盒检测</a>
+        </div>
+        <div class="main-content">
+            <h1>知识图谱</h1>
+            <button class="btn btn-primary" onclick="loadGraph()">刷新图谱</button>
+            <div id="graph-container"></div>
+        </div>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() { loadGraph(); });
+    </script>
+</body>
+</html>

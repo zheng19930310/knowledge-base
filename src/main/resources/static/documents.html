@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>知识库系统 - 文档管理</title>
+    <link rel="stylesheet" href="/css/common.css">
+    <link rel="stylesheet" href="/css/documents.css">
+    <script src="/js/utils.js"></script>
+    <script src="/js/documents.js"></script>
+</head>
+<body>
+    <div class="container">
+        <div class="sidebar">
+            <h2>知识库系统</h2>
+            <a class="menu-item active" href="/documents.html">文档管理</a>
+            <a class="menu-item" href="/graph.html">知识图谱</a>
+            <a class="menu-item" href="/chat.html">智能问答</a>
+            <a class="menu-item" href="/stats.html">统计概览</a>
+            <a class="menu-item" href="/agent.html">智能协助</a>
+            <a class="menu-item" href="/settings.html">基础管理</a>
+            <a class="menu-item" href="/sandbox.html">沙盒检测</a>
+        </div>
+        <div class="main-content">
+            <h1>文档管理</h1>
+            <div class="upload-area" onclick="document.getElementById('fileInput').click()">
+                <p>点击或拖拽文件到此处上传</p>
+                <p style="color: #7f8c8d; font-size: 12px; margin-top: 10px;">支持格式：Word (.docx), PDF, TXT</p>
+                <input type="file" id="fileInput" style="display: none;" accept=".docx,.pdf,.txt" onchange="uploadFile(event)">
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>文件名</th>
+                        <th>类型</th>
+                        <th>大小</th>
+                        <th>上传时间</th>
+                        <th>同步状态</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="documentList"></tbody>
+            </table>
+        </div>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() { loadDocuments(); });
+    </script>
+</body>
+</html>

@@ -1,0 +1,173 @@
+/* Skill 树状选择器样式 */
+
+.skill-tree {
+    font-size: 13px;
+    color: #333;
+}
+
+/* Skill 分组（按来源） */
+.skill-group {
+    margin-bottom: 8px;
+}
+
+.skill-group-header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 0;
+    font-weight: 600;
+    font-size: 12px;
+    color: #555;
+    cursor: pointer;
+    user-select: none;
+}
+
+.skill-group-header:hover {
+    color: #1890ff;
+}
+
+.skill-group-icon {
+    font-size: 10px;
+    transition: transform 0.2s;
+}
+
+.skill-group.collapsed .skill-group-icon {
+    transform: rotate(-90deg);
+}
+
+/* Skill 列表容器 */
+.skill-list {
+    margin-left: 16px;
+    padding-left: 8px;
+    border-left: 2px solid #e8e8e8;
+}
+
+.skill-group.collapsed .skill-list {
+    display: none;
+}
+
+/* 单个 Skill 项 */
+.skill-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 6px 8px;
+    margin: 2px 0;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.skill-item:hover {
+    background: #f0f7ff;
+}
+
+.skill-item.selected {
+    background: #e6f7ff;
+    border-left: 3px solid #1890ff;
+}
+
+/* Checkbox 样式 */
+.skill-checkbox {
+    width: 16px;
+    height: 16px;
+    margin-top: 2px;
+    cursor: pointer;
+    accent-color: #1890ff;
+}
+
+/* Skill 信息 */
+.skill-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.skill-name {
+    font-weight: 500;
+    color: #333;
+    margin-bottom: 2px;
+}
+
+.skill-item.selected .skill-name {
+    color: #1890ff;
+}
+
+.skill-description {
+    font-size: 11px;
+    color: #888;
+    line-height: 1.4;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.skill-version {
+    display: inline-block;
+    font-size: 10px;
+    color: #999;
+    background: #f5f5f5;
+    padding: 1px 4px;
+    border-radius: 3px;
+    margin-left: 6px;
+}
+
+/* 空状态 */
+.skill-empty {
+    text-align: center;
+    padding: 20px;
+    color: #aaa;
+    font-size: 12px;
+}
+
+/* 加载状态 */
+.skill-loading {
+    text-align: center;
+    padding: 15px;
+    color: #888;
+    font-size: 12px;
+}
+
+/* 错误提示 */
+.skill-error {
+    text-align: center;
+    padding: 15px;
+    color: #ff4d4f;
+    font-size: 12px;
+    background: #fff2f0;
+    border-radius: 4px;
+    margin: 8px 0;
+}
+
+/* 搜索框 */
+.skill-search {
+    margin-bottom: 8px;
+}
+
+.skill-search input {
+    width: 100%;
+    padding: 6px 10px;
+    border: 1px solid #d9d9d9;
+    border-radius: 4px;
+    font-size: 12px;
+    outline: none;
+    transition: border-color 0.3s;
+}
+
+.skill-search input:focus {
+    border-color: #1890ff;
+    box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.1);
+}
+
+/* 统计信息 */
+.skill-stats {
+    font-size: 11px;
+    color: #888;
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px dashed #e8e8e8;
+}
+
+.skill-stats strong {
+    color: #1890ff;
+    font-weight: 600;
+}

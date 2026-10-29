@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>知识库系统 - 统计概览</title>
+    <link rel="stylesheet" href="/css/common.css">
+    <link rel="stylesheet" href="/css/stats.css">
+    <script src="/js/echarts.min.js"></script>
+    <script src="/js/utils.js"></script>
+    <script src="/js/stats.js"></script>
+</head>
+<body>
+    <div class="container">
+        <div class="sidebar">
+            <h2>知识库系统</h2>
+            <a class="menu-item" href="/documents.html">文档管理</a>
+            <a class="menu-item" href="/graph.html">知识图谱</a>
+            <a class="menu-item" href="/chat.html">智能问答</a>
+            <a class="menu-item active" href="/stats.html">统计概览</a>
+            <a class="menu-item" href="/agent.html">智能协助</a>
+            <a class="menu-item" href="/settings.html">基础管理</a>
+            <a class="menu-item" href="/sandbox.html">沙盒检测</a>
+        </div>
+        <div class="main-content">
+            <h1>统计概览</h1>
+            <div class="stats-refresh-bar">
+                <button class="btn btn-primary" onclick="refreshStats()">刷新数据</button>
+                <span class="stats-time" id="statsTime"></span>
+            </div>
+            <div class="stats-grid">
+                <!-- 核心价值与质量 -->
+                <div class="stats-section">
+                    <h3><span class="section-icon">🎯</span> 核心价值与质量</h3>
+                    <div class="stats-kpi-row">
+                        <div class="stats-kpi-card green">
+                            <div class="stats-kpi-value" id="kpi-accuracy">--</div>
+                            <div class="stats-kpi-label">准确率</div>
+                        </div>
+                        <div class="stats-kpi-card">
+                            <div class="stats-kpi-value" id="kpi-adopted">--</div>
+                            <div class="stats-kpi-label">答案采纳率</div>
+                        </div>
+                        <div class="stats-kpi-card orange">
+                            <div class="stats-kpi-value" id="kpi-reject">--</div>
+                            <div class="stats-kpi-label">拒答率</div>
+                        </div>
+                    </div>
+                    <div id="chart-quality" class="stats-chart"></div>
+                </div>
+                
+                <!-- 运营活跃度 -->
+                <div class="stats-section">
+                    <h3><span class="section-icon">📊</span> 运营活跃度</h3>
+                    <div class="stats-kpi-row">
+                        <div class="stats-kpi-card">
+                            <div class="stats-kpi-value" id="kpi-dau">--</div>
+                            <div class="stats-kpi-label">日活</div>
+                        </div>
+                        <div class="stats-kpi-card teal">
+                            <div class="stats-kpi-value" id="kpi-wau">--</div>
+                            <div class="stats-kpi-label">周活</div>
+                        </div>
+                        <div class="stats-kpi-card purple">
+                            <div class="stats-kpi-value" id="kpi-mau">--</div>
+                            <div class="stats-kpi-label">月活</div>
+                        </div>
+                        <div class="stats-kpi-card red">
+                            <div class="stats-kpi-value" id="kpi-total-users">--</div>
+                            <div class="stats-kpi-label">总人数</div>
+                        </div>
+                    </div>
+                    <div id="chart-activity" class="stats-chart"></div>
+                </div>
+                
+                <!-- 提问统计 -->
+                <div class="stats-section">
+                    <h3><span class="section-icon">💬</span> 提问统计</h3>
+                    <div class="stats-kpi-row">
+                        <div class="stats-kpi-card">
+                            <div class="stats-kpi-value" id="kpi-total-q">--</div>
+                            <div class="stats-kpi-label">总体提问数</div>
+                        </div>
+                        <div class="stats-kpi-card green">
+                            <div class="stats-kpi-value" id="kpi-avg-q">--</div>
+                            <div class="stats-kpi-label">人均提问数</div>
+                        </div>
+                    </div>
+                    <div id="chart-questions" class="stats-chart"></div>
+                </div>
+                
+                <!-- 维护侧 -->
+                <div class="stats-section">
+                    <h3><span class="section-icon">🔧</span> 维护侧</h3>
+                    <div class="stats-kpi-row">
+                        <div class="stats-kpi-card green">
+                            <div class="stats-kpi-value" id="kpi-coverage">--</div>
+                            <div class="stats-kpi-label">知识覆盖率</div>
+                        </div>
+                        <div class="stats-kpi-card">
+                            <div class="stats-kpi-value" id="kpi-freshness">--</div>
+                            <div class="stats-kpi-label">文档时效性</div>
+                        </div>
+                        <div class="stats-kpi-card red">
+                            <div class="stats-kpi-value" id="kpi-fail-rate">--</div>
+                            <div class="stats-kpi-label">失败会话率</div>
+                        </div>
+                    </div>
+                    <div id="chart-maintenance" class="stats-chart"></div>
+                </div>
+                
+                <!-- 效率与成本 -->
+                <div class="stats-section stats-full-width">
+                    <h3><span class="section-icon">⚡</span> 效率与成本</h3>
+                    <div class="stats-kpi-row">
+                        <div class="stats-kpi-card teal">
+                            <div class="stats-kpi-value" id="kpi-avg-time">--</div>
+                            <div class="stats-kpi-label">平均解决时长</div>
+                        </div>
+                        <div class="stats-kpi-card orange">
+                            <div class="stats-kpi-value" id="kpi-cost">--</div>
+                            <div class="stats-kpi-label">单次问答成本</div>
+                        </div>
+                    </div>
+                    <div id="chart-efficiency" class="stats-chart-tall"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() { refreshStats(); });
+    </script>
+</body>
+</html>

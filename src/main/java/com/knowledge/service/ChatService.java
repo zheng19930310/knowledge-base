@@ -1,5 +1,6 @@
 package com.knowledge.service;
 
+import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.knowledge.config.AppConfig;
@@ -9,8 +10,10 @@ import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.util.*;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -22,9 +25,11 @@ public class ChatService {
     private final QianwenService qianwenService;
     private final ChatHistoryRepository chatHistoryRepository;
     private final AppConfig appConfig;
+    private final Gson gson = new Gson();
     
     @Data
     public static class ChatResponse {
+        private Long id;
         private String answer;
         private Double matchScore;
         private Double recallRate;
@@ -114,6 +119,7 @@ public class ChatService {
                 Double confidence = (Double) parsedResponse.getOrDefault("confidence", 0.0);
                 
                 // Save to history
+                ChatHistory savedHistory = null;
                 if (sessionId != null) {
                     ChatHistory chatHistory = new ChatHistory();
                     chatHistory.setQuestion(question);
@@ -122,11 +128,12 @@ public class ChatService {
                     chatHistory.setRecallRate(0.0);
                     chatHistory.setSources("");
                     chatHistory.setSessionId(sessionId);
-                    chatHistoryRepository.save(chatHistory);
+                    savedHistory = chatHistoryRepository.save(chatHistory);
                 }
                 
                 // Build response
                 ChatResponse response = new ChatResponse();
+                response.setId(savedHistory != null ? savedHistory.getId() : null);
                 response.setAnswer(formattedAnswer);
                 response.setMatchScore(0.0);
                 response.setRecallRate(0.0);
@@ -164,6 +171,7 @@ public class ChatService {
                     String.join("; ", sourcesList);
                 
                 // Save to history
+                ChatHistory savedHistory = null;
                 if (sessionId != null) {
                     ChatHistory chatHistory = new ChatHistory();
                     chatHistory.setQuestion(question);
@@ -172,11 +180,12 @@ public class ChatService {
                     chatHistory.setRecallRate(recallRate);
                     chatHistory.setSources(finalSources);
                     chatHistory.setSessionId(sessionId);
-                    chatHistoryRepository.save(chatHistory);
+                    savedHistory = chatHistoryRepository.save(chatHistory);
                 }
                 
                 // Build response
                 ChatResponse response = new ChatResponse();
+                response.setId(savedHistory != null ? savedHistory.getId() : null);
                 response.setAnswer(formattedAnswer);
                 response.setMatchScore(matchScore);
                 response.setRecallRate(recallRate);
@@ -372,7 +381,211 @@ public class ChatService {
             msg.put("recallRate", h.getRecallRate());
             msg.put("sources", h.getSources());
             msg.put("createTime", h.getCreateTime());
+            msg.put("thumbsUp", h.getThumbsUp());
+            msg.put("thumbsDown", h.getThumbsDown());
+            msg.put("quotes", h.getQuotes());
             return msg;
         }).collect(Collectors.toList());
+    }
+    
+    /**
+     * 流式聊天 - SSE（使用配置中的默认模型）
+     */
+    public void chatStream(String question, String sessionId, boolean memoryEnabled, SseEmitter emitter) {
+        chatStream(question, sessionId, memoryEnabled, emitter, "qwen3.7-plus");
+    }
+    
+    /**
+     * 流式聊天 - SSE（支持指定模型）
+     */
+    public void chatStream(String question, String sessionId, boolean memoryEnabled, SseEmitter emitter, String model) {
+        try {
+            // 0. 立即发送 start 事件，让前端停止计时器
+            Map<String, Object> startEvent = new HashMap<>();
+            startEvent.put("type", "start");
+            emitter.send(SseEmitter.event().data(startEvent));
+            
+            // 1. 获取 embedding 并搜索
+            float[] questionVector = qianwenService.getEmbedding(question);
+            List<Map<String, Object>> results = qdrantService.searchSimilar(questionVector, appConfig.getTopK());
+            
+            // 2. 构建上下文
+            List<Map<String, Object>> context = new ArrayList<>();
+            StringBuilder contextText = new StringBuilder();
+            Set<String> sourceFiles = new HashSet<>();
+            double maxScore = 0.0;
+            
+            for (Map<String, Object> result : results) {
+                double score = (double) result.get("score");
+                if (score >= appConfig.getSimilarityThreshold()) {
+                    Map<String, Object> payload = (Map<String, Object>) result.get("payload");
+                    String chunk = payload.getOrDefault("chunk", "").toString();
+                    String fileName = payload.getOrDefault("file_name", "").toString();
+                    String filePath = payload.getOrDefault("file_path", "").toString();
+                    
+                    contextText.append("【文档片段】\n").append(chunk).append("\n\n");
+                    sourceFiles.add(fileName + " (" + filePath + ")");
+                    
+                    Map<String, Object> ctxItem = new HashMap<>();
+                    ctxItem.put("chunk", chunk);
+                    ctxItem.put("fileName", fileName);
+                    ctxItem.put("filePath", filePath);
+                    ctxItem.put("score", score);
+                    context.add(ctxItem);
+                    
+                    if (score > maxScore) maxScore = score;
+                }
+            }
+            
+            double matchScore = maxScore * 100;
+            double recallRate = results.size() > 0 ? (double) context.size() / results.size() * 100 : 0.0;
+            
+            // 3. 发送元数据
+            Map<String, Object> meta = new HashMap<>();
+            meta.put("type", "meta");
+            meta.put("matchScore", matchScore);
+            meta.put("recallRate", recallRate);
+            meta.put("sources", sourceFiles);
+            meta.put("context", context);
+            emitter.send(SseEmitter.event().data(meta));
+            
+            // 4. 构建纯文本 prompt（流式场景不使用 JSON 格式）
+            String prompt;
+            if (contextText.length() == 0) {
+                prompt = buildStreamPromptWithoutContext(question);
+            } else {
+                prompt = buildStreamPromptWithContext(contextText.toString(), question);
+            }
+            
+            // 5. 获取历史
+            List<Map<String, String>> history = null;
+            if (memoryEnabled && sessionId != null) {
+                history = getChatHistory(sessionId);
+            }
+            
+            // 6. 流式调用大模型（使用指定模型）
+            final StringBuilder fullAnswer = new StringBuilder();
+            String answer = qianwenService.chatStream(prompt, history, chunk -> {
+                fullAnswer.append(chunk);
+                try {
+                    Map<String, Object> chunkData = new HashMap<>();
+                    chunkData.put("type", "chunk");
+                    chunkData.put("content", chunk);
+                    emitter.send(SseEmitter.event().data(chunkData));
+                } catch (Exception e) {
+                    log.error("Failed to send SSE chunk", e);
+                }
+            }, model);
+            
+            // 7. 流式场景：answer 就是纯文本，直接从上下文中提取引用
+            String formattedAnswer = answer;
+            String finalSources = String.join("; ", sourceFiles);
+            List<String> quotesList = extractQuotesFromContext(context, answer);
+            
+            // 8. 保存到数据库
+            ChatHistory savedHistory = null;
+            if (sessionId != null) {
+                ChatHistory chatHistory = new ChatHistory();
+                chatHistory.setQuestion(question);
+                chatHistory.setAnswer(formattedAnswer);
+                chatHistory.setMatchScore(matchScore);
+                chatHistory.setRecallRate(recallRate);
+                chatHistory.setSources(finalSources);
+                chatHistory.setSessionId(sessionId);
+                chatHistory.setQuotes(quotesList.isEmpty() ? null : gson.toJson(quotesList));
+                savedHistory = chatHistoryRepository.save(chatHistory);
+            }
+            
+            // 9. 发送完成信号
+            Map<String, Object> doneData = new HashMap<>();
+            doneData.put("type", "done");
+            doneData.put("answer", formattedAnswer);
+            doneData.put("confidence", matchScore / 100.0);
+            doneData.put("sources", finalSources);
+            doneData.put("quotes", quotesList);
+            doneData.put("recordId", savedHistory != null ? savedHistory.getId() : null);
+            doneData.put("model", model);
+            emitter.send(SseEmitter.event().data(doneData));
+            
+            emitter.complete();
+        } catch (Exception e) {
+            log.error("Stream chat error: {}", e.getMessage(), e);
+            try {
+                Map<String, Object> errorData = new HashMap<>();
+                errorData.put("type", "error");
+                errorData.put("message", e.getMessage());
+                emitter.send(SseEmitter.event().data(errorData));
+                emitter.complete();
+            } catch (Exception ex) {
+                emitter.completeWithError(ex);
+            }
+        }
+    }
+    
+    /**
+     * 流式场景的纯文本 Prompt（有上下文）
+     */
+    private String buildStreamPromptWithContext(String context, String question) {
+        return "你是一个智能知识库助手，请基于以下知识库内容回答问题。\n\n" +
+               "【知识库内容】\n" + context + "\n\n" +
+               "【用户问题】\n" + question + "\n\n" +
+               "回答要求：\n" +
+               "1. 必须基于知识库内容回答，确保准确性\n" +
+               "2. 可以对内容进行适度扩展和补充说明\n" +
+               "3. 回答要清晰、有条理\n" +
+               "4. 如果知识库内容不完整，可以基于已有信息合理推断，但要说明\n" +
+               "5. 直接用自然语言回答，不要返回JSON格式";
+    }
+    
+    /**
+     * 流式场景的纯文本 Prompt（无上下文）
+     */
+    private String buildStreamPromptWithoutContext(String question) {
+        return "你是一个智能知识库助手。用户询问：" + question + "\n\n" +
+               "注意：当前知识库中没有相关内容。请用友好的语气回答，并告知用户知识库中暂无相关内容，建议用户上传文档。";
+    }
+    
+    /**
+     * 从上下文片段中提取与回答相关的引用
+     */
+    private List<String> extractQuotesFromContext(List<Map<String, Object>> context, String answer) {
+        List<String> quotes = new ArrayList<>();
+        if (context == null || context.isEmpty() || answer == null || answer.isEmpty()) {
+            return quotes;
+        }
+        
+        String answerLower = answer.toLowerCase();
+        for (Map<String, Object> ctx : context) {
+            String chunk = (String) ctx.getOrDefault("chunk", "");
+            if (chunk.isEmpty()) continue;
+            
+            // 将片段按句子拆分，检查是否出现在回答中
+            String[] sentences = chunk.split("[。！？\\n]");
+            for (String sentence : sentences) {
+                String trimmed = sentence.trim();
+                if (trimmed.length() >= 10 && answerLower.contains(trimmed.toLowerCase())) {
+                    // 避免重复
+                    boolean alreadyExists = quotes.stream()
+                        .anyMatch(q -> q.contains(trimmed) || trimmed.contains(q));
+                    if (!alreadyExists) {
+                        quotes.add(trimmed);
+                        if (quotes.size() >= 3) return quotes;
+                    }
+                }
+            }
+        }
+        
+        // 如果没有精确匹配，取前几个片段的前100字符作为引用
+        if (quotes.isEmpty()) {
+            for (Map<String, Object> ctx : context) {
+                String chunk = (String) ctx.getOrDefault("chunk", "");
+                if (chunk.length() > 10) {
+                    quotes.add(chunk.substring(0, Math.min(100, chunk.length())) + "...");
+                    if (quotes.size() >= 2) break;
+                }
+            }
+        }
+        
+        return quotes;
     }
 }

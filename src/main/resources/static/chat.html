@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>知识库系统 - 智能问答</title>
+    <link rel="stylesheet" href="/css/common.css">
+    <link rel="stylesheet" href="/css/chat.css">
+    <script src="/js/utils.js"></script>
+    <script src="/js/chat.js"></script>
+</head>
+<body>
+    <div class="container">
+        <div class="sidebar">
+            <h2>知识库系统</h2>
+            <a class="menu-item" href="/documents.html">文档管理</a>
+            <a class="menu-item" href="/graph.html">知识图谱</a>
+            <a class="menu-item active" href="/chat.html">智能问答</a>
+            <a class="menu-item" href="/stats.html">统计概览</a>
+            <a class="menu-item" href="/agent.html">智能协助</a>
+            <a class="menu-item" href="/settings.html">基础管理</a>
+            <a class="menu-item" href="/sandbox.html">沙盒检测</a>
+        </div>
+        <div class="main-content">
+            <h1>智能问答</h1>
+            <div class="chat-container">
+                <div class="chat-header">
+                    <span>对话记忆</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="memoryToggle" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="chat-messages" id="chatMessages"></div>
+                <div class="chat-input">
+                    <input type="text" id="questionInput" placeholder="输入您的问题..." onkeypress="if(event.key==='Enter') sendMessage()">
+                    <select id="modelSelect" style="padding:10px;border:1px solid #ddd;border-radius:4px;font-size:14px;min-width:130px;"></select>
+                    <button class="btn btn-primary" onclick="sendMessage()">发送</button>
+                    <button class="btn btn-danger" onclick="clearChat()">清空</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() { loadChatHistory(); loadModelList(); });
+    </script>
+</body>
+</html>

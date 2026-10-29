@@ -45,3 +45,6 @@ logs/
 *.tmp
 *.temp
 ~*
+
+# local secrets (never commit)
+application-local.properties
